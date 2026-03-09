@@ -77,15 +77,20 @@ cds watch
 
 ## Deployment
 
-Build the MTA archive:
+The application can be deployed directly to SAP BTP using:
 
 ```bash
-mbt build
+cds up
 ```
 
-Then deploy the generated `.mtar` file to SAP BTP.
+`cds up` automatically performs the following steps:
 
----
+- Builds the CAP project
+- Generates the MTA archive
+- Deploys the application to SAP BTP
+- Creates the required service instances (such as XSUAA)
+
+This provides the fastest way to deploy the application without manually running `mbt build` and `cf deploy`.
 
 ## Purpose
 
