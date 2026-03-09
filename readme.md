@@ -1,22 +1,93 @@
-# Getting Started
+# CAP Workzone Minimal Setup Example
 
-Welcome to your new CAP project.
+This project demonstrates the **fastest way to create a CAP application that can run inside SAP Workzone**.
 
-It contains these folders and files, following our recommended project layout:
+The goal of this repository is to show a **minimal setup** using only a few commands and one additional UI module.
 
-File or Folder | Purpose
----------|----------
-`app/` | content for UI frontends goes here
-`db/` | your domain models and data go here
-`srv/` | your service models and code go here
-`readme.md` | this getting started guide
+---
 
-## Next Steps
+## How This Project Was Created
 
-- Open a new terminal and run `cds watch`
-- (in VS Code simply choose _**Terminal** > Run Task > cds watch_)
-- Start with your domain model, in a CDS file in `db/`
+The project was created using the following steps.
 
-## Learn More
+### 1. Initialize a new CAP project
 
-Learn more at <https://cap.cloud.sap>.
+```bash
+cds init managed-approuter-demo
+```
+
+This creates the standard CAP project structure:
+
+```
+app/
+db/
+srv/
+```
+
+---
+
+### 2. Add required capabilities
+
+```bash
+cds add mta, tiny-sample, xsuaa, workzone
+```
+
+This command adds the following components to the project:
+
+- **MTA configuration** for SAP BTP deployment
+- **Tiny sample data model**
+- **XSUAA authentication**
+- **Workzone integration**
+- **Managed Approuter configuration**
+
+---
+
+### 3. Add a Fiori UI module
+
+After creating the CAP project, a **Fiori application** was added using the following option in SAP Business Application Studio / VS Code:
+
+```
+Create MTA Module → Fiori Application
+```
+
+This generates a UI module inside the `app/` folder and connects it to the CAP service.
+
+---
+
+## Result
+
+With only these steps the project contains:
+
+- CAP backend service
+- Managed Approuter
+- XSUAA authentication
+- SAP Workzone integration
+- Fiori UI module
+- MTA deployment configuration
+
+---
+
+## Run Locally
+
+```bash
+cds watch
+```
+
+---
+
+## Deployment
+
+Build the MTA archive:
+
+```bash
+mbt build
+```
+
+Then deploy the generated `.mtar` file to SAP BTP.
+
+---
+
+## Purpose
+
+Many examples of **CAP + Workzone** setups are quite complex.  
+This repository focuses on a **minimal reproducible example** that can be created in only a few steps.
