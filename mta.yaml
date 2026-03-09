@@ -1,0 +1,132 @@
+_schema-version: 3.3.0
+ID: managed-approuter-demo
+description: A simple CAP project.
+version: 1.0.0
+modules:
+- name: managed-approuter-demo-srv
+  type: nodejs
+  path: gen/srv
+  requires:
+  - name: managed-approuter-demo-auth
+  - name: managed-approuter-demo-destination
+  provides:
+  - name: srv-api
+    properties:
+      srv-url: ${default-url}
+  parameters:
+    buildpack: nodejs_buildpack
+    instances: 1
+  build-parameters:
+    builder: npm-ci
+- name: managed-approuter-demo-app-deployer
+  type: com.sap.application.content
+  path: gen
+  requires:
+  - name: managed-approuter-demo-auth
+  - name: srv-api
+  - name: managed-approuter-demo-html5-repo-host
+    parameters:
+      config:
+        HTML5Runtime_enabled: true
+      content-target: true
+  build-parameters:
+    build-result: app/
+    requires:
+    - artifacts:
+      - fioriui.zip
+      name: fioriui
+      target-path: app/
+- name: managed-approuter-demo-destinations
+  type: com.sap.application.content
+  requires:
+  - name: managed-approuter-demo-auth
+    parameters:
+      service-key:
+        name: managed-approuter-demo-auth-key
+  - name: managed-approuter-demo-html5-repo-host
+    parameters:
+      service-key:
+        name: managed-approuter-demo-html5-repo-host-key
+  - name: srv-api
+  - name: managed-approuter-demo-destination
+    parameters:
+      content-target: true
+  parameters:
+    content:
+      instance:
+        destinations:
+        - Name: managed-approuter-demo-html5-repository
+          ServiceInstanceName: managed-approuter-demo-html5-repo-host
+          ServiceKeyName: managed-approuter-demo-html5-repo-host-key
+          sap.cloud.service: managedapprouterdemo.service
+        - Authentication: OAuth2UserTokenExchange
+          Name: managed-approuter-demo-auth
+          ServiceInstanceName: managed-approuter-demo-auth
+          ServiceKeyName: managed-approuter-demo-auth-key
+          sap.cloud.service: managedapprouterdemo.service
+        existing_destinations_policy: update
+  build-parameters:
+    no-source: true
+- name: fioriui
+  type: html5
+  path: app/fiori-ui
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+resources:
+- name: managed-approuter-demo-auth
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      oauth2-configuration:
+        credential-types:
+        - binding-secret
+        - x509
+      tenant-mode: dedicated
+      xsappname: managed-approuter-demo
+    path: ./xs-security.json
+    service: xsuaa
+    service-plan: application
+- name: managed-approuter-demo-destination
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      HTML5Runtime_enabled: true
+      init_data:
+        instance:
+          destinations:
+          - Authentication: NoAuthentication
+            HTML5.DynamicDestination: true
+            HTML5.ForwardAuthToken: true
+            Name: srv-api
+            ProxyType: Internet
+            Type: HTTP
+            URL: ~{srv-api/srv-url}
+          - Authentication: NoAuthentication
+            Name: ui5
+            ProxyType: Internet
+            Type: HTTP
+            URL: https://ui5.sap.com
+          existing_destinations_policy: update
+    service: destination
+    service-plan: lite
+  requires:
+  - name: srv-api
+- name: managed-approuter-demo-html5-repo-host
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-plan: app-host
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+  - builder: custom
+    commands:
+    - npm ci
+    - npx cds build --production
